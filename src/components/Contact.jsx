@@ -1,33 +1,61 @@
+
 import { useState } from "react";
+import emailjs from "@emailjs/browser";
+
 import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 
 export default function Contact() {
 
-  const [validated,setValidated]=useState(false);
+  const [validated, setValidated] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit=(event)=>{
+  const handleSubmit = async (event) => {
 
-    const form=event.currentTarget;
+    event.preventDefault();
 
-    if(!form.checkValidity()){
+    const form = event.currentTarget;
 
-      event.preventDefault();
+    if (!form.checkValidity()) {
+
       event.stopPropagation();
-
-    }else{
-
-      event.preventDefault();
-
-      alert("Message Sent Successfully!");
+      setValidated(true);
+      return;
 
     }
 
     setValidated(true);
+    setSending(true);
+
+    try {
+
+      await emailjs.sendForm(
+      import.meta.env.VITE_EMAILJS_SERVICE_ID,
+      import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+      form,
+      import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      );
+
+      alert("Message Sent Successfully!");
+
+      form.reset();
+      setValidated(false);
+
+    } catch (error) {
+
+      console.log("Email Error:", error);
+
+      alert("Message Sending Failed! Please Try Again.");
+
+    } finally {
+
+      setSending(false);
+
+    }
 
   };
 
-  return(
+  return (
 
     <section className="contact">
 
@@ -46,6 +74,7 @@ export default function Contact() {
           onSubmit={handleSubmit}
         >
 
+
           <Form.Group className="mb-3">
 
             <Form.Label>Name</Form.Label>
@@ -53,6 +82,7 @@ export default function Contact() {
             <Form.Control
               required
               type="text"
+              name="name"
               placeholder="Enter your name"
             />
 
@@ -62,6 +92,7 @@ export default function Contact() {
 
           </Form.Group>
 
+
           <Form.Group className="mb-3">
 
             <Form.Label>Email</Form.Label>
@@ -69,6 +100,7 @@ export default function Contact() {
             <Form.Control
               required
               type="email"
+              name="email"
               placeholder="Enter your email"
             />
 
@@ -78,6 +110,7 @@ export default function Contact() {
 
           </Form.Group>
 
+
           <Form.Group className="mb-4">
 
             <Form.Label>Message</Form.Label>
@@ -86,6 +119,7 @@ export default function Contact() {
               required
               as="textarea"
               rows={5}
+              name="message"
               placeholder="Write your message"
             />
 
@@ -95,11 +129,15 @@ export default function Contact() {
 
           </Form.Group>
 
+
           <Button
             type="submit"
             className="submit-btn"
+            disabled={sending}
           >
-            Send Message
+
+            {sending ? "Sending..." : "Send Message"}
+
           </Button>
 
         </Form>
